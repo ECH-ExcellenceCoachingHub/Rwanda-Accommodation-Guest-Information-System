@@ -8,6 +8,17 @@ case "$RAGIS_WEB_BASE_URL" in
   http://*|https://*) ;;
   *) echo "RAGIS_WEB_BASE_URL must start with http:// or https://" >&2; exit 1 ;;
 esac
+# Validate the database URL without ever printing it (it could contain a password).
+if [ -n "${KC_DB_URL:-}" ]; then
+  case "$KC_DB_URL" in
+    jdbc:postgresql://*) ;;
+    *) echo "KC_DB_URL must look like jdbc:postgresql://<host>/keycloak?sslmode=require (value not shown)." >&2; exit 1 ;;
+  esac
+  case "$KC_DB_URL" in
+    *@*) echo "KC_DB_URL must not contain credentials; set KC_DB_USERNAME and KC_DB_PASSWORD instead (value not shown)." >&2; exit 1 ;;
+    *-pooler.*) echo "KC_DB_URL must use the direct database host (without -pooler); Keycloak needs session-level locks." >&2; exit 1 ;;
+  esac
+fi
 base="${RAGIS_WEB_BASE_URL%/}"
 template="$(< /opt/keycloak/data/realm-template/realm-ragis.json)"
 mkdir -p /opt/keycloak/data/import
