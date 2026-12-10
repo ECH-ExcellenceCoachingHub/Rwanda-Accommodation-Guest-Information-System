@@ -20,7 +20,8 @@ import org.springframework.core.env.MapPropertySource;
  * (Neon's direct endpoint; the pooled {@code DATABASE_URL} is ignored because Flyway needs
  * session-level locks that a transaction pooler does not provide).
  *
- * <p>It only fills gaps: explicit {@code RAGIS_DB_URL}, {@code RAGIS_DB_OWNER_USER} and
+ * <p>If {@code RAGIS_DB_URL} itself holds such a {@code postgresql://} string, it is converted in place.
+ * Otherwise it only fills gaps: explicit {@code RAGIS_DB_URL}, {@code RAGIS_DB_OWNER_USER} and
  * {@code RAGIS_DB_OWNER_PASSWORD} always win. The user in the connection string is the schema owner
  * that runs migrations; the runtime role ({@code RAGIS_APP_DB_USER}/{@code RAGIS_APP_DB_PASSWORD})
  * stays separate. The password is never logged.
@@ -31,6 +32,17 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        // A provider connection string pasted into RAGIS_DB_URL itself is converted too.
+        String explicit = environment.getProperty("RAGIS_DB_URL");
+        if (explicit != null && (explicit.strip().startsWith("postgresql://") || explicit.strip().startsWith("postgres://"))) {
+            Parsed p = parse(explicit);
+            Map<String, Object> converted = new HashMap<>();
+            converted.put("RAGIS_DB_URL", p.jdbcUrl());
+            putIfMissing(environment, converted, "RAGIS_DB_OWNER_USER", p.user());
+            putIfMissing(environment, converted, "RAGIS_DB_OWNER_PASSWORD", p.password());
+            environment.getPropertySources().addFirst(new MapPropertySource("ragisDatabaseUrlConverted", converted));
+            return;
+        }
         String raw = SOURCES.stream().map(environment::getProperty).filter(v -> v != null && !v.isBlank())
                 .findFirst().orElse(null);
         if (raw == null) {

@@ -39,6 +39,21 @@ class DatabaseUrlEnvironmentPostProcessorTest {
     }
 
     @Test
+    void aConnectionStringPastedIntoRagisDbUrlIsConverted() {
+        StandardEnvironment env = env(Map.of("RAGIS_DB_URL",
+                "postgresql://neondb_owner:secret@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+                "RAGIS_DB_OWNER_PASSWORD", "explicit"));
+        new DatabaseUrlEnvironmentPostProcessor().postProcessEnvironment(env, null);
+        assertThat(env.getProperty("RAGIS_DB_URL"))
+                .isEqualTo("jdbc:postgresql://ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require");
+        assertThat(env.getProperty("RAGIS_DB_OWNER_USER")).isEqualTo("neondb_owner");
+        assertThat(env.getProperty("RAGIS_DB_OWNER_PASSWORD")).isEqualTo("explicit");
+        StandardEnvironment jdbc = env(Map.of("RAGIS_DB_URL", "jdbc:postgresql://h/db?sslmode=require"));
+        new DatabaseUrlEnvironmentPostProcessor().postProcessEnvironment(jdbc, null);
+        assertThat(jdbc.getProperty("RAGIS_DB_URL")).isEqualTo("jdbc:postgresql://h/db?sslmode=require");
+    }
+
+    @Test
     void nothingChangesWithoutAConnectionStringAndBadInputFailsWithoutEchoingIt() {
         StandardEnvironment env = env(Map.of());
         new DatabaseUrlEnvironmentPostProcessor().postProcessEnvironment(env, null);
