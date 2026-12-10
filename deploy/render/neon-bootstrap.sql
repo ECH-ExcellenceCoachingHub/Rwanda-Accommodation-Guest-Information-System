@@ -11,6 +11,8 @@ CREATE ROLE ragis_app LOGIN PASSWORD 'REPLACE_WITH_APP_PASSWORD';
 GRANT CONNECT ON DATABASE neondb TO ragis_app;
 
 CREATE ROLE keycloak LOGIN PASSWORD 'REPLACE_WITH_KEYCLOAK_PASSWORD';
+-- PostgreSQL 16+: to create a database owned by another role you must be able to SET ROLE to it.
+GRANT keycloak TO CURRENT_USER WITH SET TRUE;
 CREATE DATABASE keycloak OWNER keycloak;
 
 -- Extensions used by the migrations (Flyway also runs CREATE EXTENSION IF NOT EXISTS).

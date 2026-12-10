@@ -32,6 +32,16 @@ suggestions; Spring Boot and Keycloak do not run reliably in 512 MB.
 Keep the connection string and passwords out of chat, e-mail and the repository: they go only into
 Render's environment settings.
 
+> **Project `shy-dust-22044903` (branch `production`) is already prepared**: the roles, the `keycloak`
+> database and the extensions exist, migrations V1–V10 and the synthetic seed have been applied, and the
+> generated passwords for `ragis_app` and `keycloak` are in the git-ignored file `.env.neon-roles` on the
+> developer machine. Skip step 3 for that project.
+
+**Shortcut for `ragis-api`:** instead of `RAGIS_DB_URL`, `RAGIS_DB_OWNER_USER` and
+`RAGIS_DB_OWNER_PASSWORD`, you may set `RAGIS_DATABASE_URL` to Neon's direct connection string
+(`postgresql://neondb_owner:…@ep-….neon.tech/neondb?sslmode=require`); the API derives the three
+values from it. Explicit values always take precedence.
+
 ## 2. Create the Blueprint on Render
 
 1. Push this repository to GitHub or GitLab (Render deploys from a Git repository).

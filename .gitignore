@@ -29,3 +29,5 @@ Thumbs.db
 
 # Build output written by tests at the repository root (Spring Modulith documentation)
 build/
+.neon
+.neon-run.log
