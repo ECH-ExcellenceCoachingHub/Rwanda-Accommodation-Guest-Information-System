@@ -3,7 +3,8 @@ FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN ./mvnw -B -q dependency:go-offline
+# The execute bit can be lost when the repository is checked out on Windows; set it explicitly.
+RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
 COPY src/ src/
 RUN ./mvnw -B -q package -DskipTests \
  && java -Djarmode=tools -jar target/ragis-backend-*.jar extract --layers --launcher --destination /app
