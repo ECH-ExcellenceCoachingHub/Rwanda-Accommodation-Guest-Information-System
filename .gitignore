@@ -1,0 +1,31 @@
+# Build output
+target/
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local run/test logs
+.backend-run.log
+.verify.log
+.frontend-dev.log
+.web-image.log
+
+# Build output written by tests at the repository root (Spring Modulith documentation)
+build/

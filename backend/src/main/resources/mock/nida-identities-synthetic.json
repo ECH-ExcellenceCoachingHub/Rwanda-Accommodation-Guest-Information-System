@@ -1,0 +1,6 @@
+[
+  {"documentType": "NATIONAL_ID", "issuingCountry": "RWA", "documentNumber": "9990000000000001", "givenNames": "Synthetic Amani", "surname": "TESTPERSON", "dateOfBirth": "1990-04-12"},
+  {"documentType": "NATIONAL_ID", "issuingCountry": "RWA", "documentNumber": "9990000000000002", "givenNames": "Synthetic Keza", "surname": "TESTPERSON", "dateOfBirth": "1985-11-03"},
+  {"documentType": "NATIONAL_ID", "issuingCountry": "RWA", "documentNumber": "9990000000000003", "givenNames": "Synthetic Ganza", "surname": "EXAMPLE", "dateOfBirth": "2001-01-30"},
+  {"documentType": "NATIONAL_ID", "issuingCountry": "RWA", "documentNumber": "9990000000000004", "givenNames": "Synthetic Ineza", "surname": "SAMPLE", "dateOfBirth": "1978-07-21"}
+]

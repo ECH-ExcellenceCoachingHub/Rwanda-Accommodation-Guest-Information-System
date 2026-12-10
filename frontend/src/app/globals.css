@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * RAGIS design tokens, following the Government of Rwanda websites guideline (RISA):
+ * - Typeface: Inter (recommended by RISA; supports Kinyarwanda), bundled via @fontsource-variable/inter.
+ * - Colour: institutions use the Primary Green family; Gold is secondary; flag blue marks information.
+ *   Values are derived from the national colours (blue #00A1DE, yellow #FAD201, green #20603D) and
+ *   tuned for WCAG AA contrast on white.
+ * - Text: near-black display ink, softer body ink, grey labels.
+ */
+@theme {
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d3ebdc;
+  --color-brand-200: #a8d6b9;
+  --color-brand-300: #7fc29b;
+  --color-brand-500: #2f8a57;
+  --color-brand-600: #1e7a47;
+  --color-brand-700: #20603d;
+  --color-brand-800: #194d31;
+  --color-brand-900: #123a25;
+
+  --color-gold-50: #fffbe6;
+  --color-gold-100: #fff3b0;
+  --color-gold-400: #fad201;
+  --color-gold-600: #b08d00;
+  --color-gold-800: #6b5500;
+
+  --color-sky-brand-50: #e6f6fc;
+  --color-sky-brand-500: #00a1de;
+  --color-sky-brand-700: #00739f;
+
+  /* Headings, links and dark surfaces: a deep institutional ink. */
+  --color-navy-50: #f1f4f8;
+  --color-navy-100: #dce3ec;
+  --color-navy-600: #2b4766;
+  --color-navy-700: #1f3a57;
+  --color-navy-800: #16283d;
+  --color-navy-900: #0f1b2d;
+
+  --color-ink-900: #0f1b2d;
+  --color-ink-700: #2d3748;
+  --color-ink-500: #4a5568;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-[#f5f7f6] text-ink-700 antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+@layer base {
+  h1, h2, h3 {
+    color: var(--color-ink-900);
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Thin national-colour rule (blue, yellow, green in the flag's 2:1:1 proportion). */
+.flag-rule {
+  height: 4px;
+  background: linear-gradient(to right, #00a1de 0 50%, #fad201 50% 75%, #20603d 75% 100%);
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-brand-600;
+}

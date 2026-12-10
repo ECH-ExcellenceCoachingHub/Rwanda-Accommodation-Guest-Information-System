@@ -1,0 +1,29 @@
+# Integration-test profile. Datasource and Flyway credentials are set from the Testcontainers
+# PostgreSQL instance in IntegrationTestBase.
+spring:
+  flyway:
+    locations: classpath:db/migration
+management:
+  health:
+    redis:
+      enabled: false
+ragis:
+  # Low limits so the integration tests can reach them; each test uses fresh facilities, and
+  # counters are per user and facility, so other tests are not affected.
+  rate-limit:
+    policies:
+      guest-lookup:
+        limit: 12
+      identity-verification:
+        limit: 5
+  integrations:
+    rra:
+      taxpayer-registry:
+        mode: mock
+      declarations:
+        mode: mock
+    identity:
+      nida:
+        mode: mock
+      dgie:
+        mode: mock

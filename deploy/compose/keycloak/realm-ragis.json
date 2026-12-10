@@ -1,0 +1,449 @@
+{
+  "realm": "ragis",
+  "displayName": "RAGIS (development)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "permanentLockout": false,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "passwordPolicy": "length(12) and digits(1) and upperCase(1) and lowerCase(1) and specialChars(1) and notUsername and passwordHistory(5)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "HOTEL_MANAGER",
+        "description": "Manages a facility: rooms, staff, reports."
+      },
+      {
+        "name": "HOTEL_RECEPTIONIST",
+        "description": "Registers guests and manages stays at assigned facilities."
+      },
+      {
+        "name": "RNP_OFFICER",
+        "description": "RNP operational officer, limited to jurisdiction."
+      },
+      {
+        "name": "RNP_SUPERVISOR",
+        "description": "RNP supervisor; approves information requests within jurisdiction."
+      },
+      {
+        "name": "RRA_ANALYST",
+        "description": "RRA analyst; aggregated occupancy and tax-intelligence views."
+      },
+      {
+        "name": "RRA_SUPERVISOR",
+        "description": "RRA supervisor; reviews discrepancy findings and requests."
+      },
+      {
+        "name": "PLATFORM_ADMIN",
+        "description": "Technical administration. No guest personal data access."
+      },
+      {
+        "name": "SECURITY_AUDITOR",
+        "description": "Read access to audit logs and security events."
+      }
+    ]
+  },
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": true,
+      "priority": 10,
+      "config": {}
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ragis-api",
+      "name": "RAGIS API (resource server)",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "secret": "${RAGIS_API_CLIENT_SECRET}"
+    },
+    {
+      "clientId": "ragis-web",
+      "name": "RAGIS Web (Next.js BFF)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${RAGIS_WEB_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${env.RAGIS_WEB_BASE_URL}/api/auth/callback/keycloak"
+      ],
+      "webOrigins": [
+        "${env.RAGIS_WEB_BASE_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${env.RAGIS_WEB_BASE_URL}/*",
+        "frontchannel.logout": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-ragis-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "ragis-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "institution",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "institution",
+            "claim.name": "institution",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "jurisdiction_province",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "jurisdiction_province",
+            "claim.name": "jurisdiction_province",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "jurisdiction_district",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "jurisdiction_district",
+            "claim.name": "jurisdiction_district",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"Username\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"Email\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"First name\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"Last name\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"institution\",\"displayName\":\"Institution\",\"validations\":{\"options\":{\"options\":[\"HOTEL\",\"RNP\",\"RRA\",\"PLATFORM\"]}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false,\"group\":\"ragis\"},{\"name\":\"jurisdiction_province\",\"displayName\":\"Jurisdiction province\",\"validations\":{\"length\":{\"max\":64}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false,\"group\":\"ragis\"},{\"name\":\"jurisdiction_district\",\"displayName\":\"Jurisdiction district\",\"validations\":{\"length\":{\"max\":64}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false,\"group\":\"ragis\"}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"},{\"name\":\"ragis\",\"displayHeader\":\"RAGIS access scope\",\"displayDescription\":\"Institution and jurisdiction used for attribute-based access control. Admin-managed only.\"}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "hotel.manager",
+      "email": "hotel.manager@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Manager",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "HOTEL"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "HOTEL_MANAGER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "hotel.receptionist",
+      "email": "hotel.receptionist@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Receptionist",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "HOTEL"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "HOTEL_RECEPTIONIST"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "username": "rnp.officer",
+      "email": "rnp.officer@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Officer",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "RNP"
+        ],
+        "jurisdiction_province": [
+          "Kigali City"
+        ],
+        "jurisdiction_district": [
+          "Gasabo"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "RNP_OFFICER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "username": "rnp.supervisor",
+      "email": "rnp.supervisor@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Supervisor",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "RNP"
+        ],
+        "jurisdiction_province": [
+          "Kigali City"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "RNP_SUPERVISOR"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "username": "rra.analyst",
+      "email": "rra.analyst@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Analyst",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "RRA"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "RRA_ANALYST"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "username": "rra.supervisor",
+      "email": "rra.supervisor@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "RRA"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "RRA_SUPERVISOR"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "username": "platform.admin",
+      "email": "platform.admin@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Admin",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "PLATFORM"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "PLATFORM_ADMIN"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "username": "security.auditor",
+      "email": "security.auditor@example.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Auditor",
+      "enabled": true,
+      "attributes": {
+        "institution": [
+          "PLATFORM"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-ragis",
+        "SECURITY_AUDITOR"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${RAGIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "dev-totp",
+          "secretData": "{\"value\":\"${RAGIS_TEST_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
+    }
+  ]
+}

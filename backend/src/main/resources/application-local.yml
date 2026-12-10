@@ -1,0 +1,35 @@
+# Local developer profile: reads secrets from the (gitignored) Docker Compose .env file
+# so the backend and the compose stack always agree. Never used outside a developer machine.
+spring:
+  config:
+    import: optional:file:../deploy/compose/.env[.properties]
+  datasource:
+    username: ${RAGIS_APP_DB_USER}
+    password: ${RAGIS_APP_DB_PASSWORD}
+  flyway:
+    user: ${POSTGRES_SUPERUSER}
+    password: ${POSTGRES_SUPERUSER_PASSWORD}
+    # Synthetic development data (repeatable migration). Never enabled in other profiles.
+    locations: classpath:db/migration,classpath:db/devdata
+  data:
+    redis:
+      password: ${REDIS_PASSWORD}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+ragis:
+  integrations:
+    rra:
+      taxpayer-registry:
+        mode: mock
+      declarations:
+        mode: mock
+    identity:
+      nida:
+        mode: mock
+      dgie:
+        mode: mock

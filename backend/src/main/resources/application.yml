@@ -1,0 +1,164 @@
+# RAGIS backend - base configuration. Every secret is supplied by the environment;
+# there are deliberately no defaults for passwords so a misconfigured deployment fails closed.
+spring:
+  application:
+    name: ragis-backend
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # Runtime connections use the least-privilege application role.
+    # RAGIS_DB_URL takes a full JDBC URL (managed databases such as Neon need ?sslmode=require);
+    # otherwise the URL is built from host, port and database name.
+    url: ${RAGIS_DB_URL:jdbc:postgresql://${RAGIS_DB_HOST:localhost}:${RAGIS_DB_PORT:15432}/${RAGIS_DB_NAME:ragis}}
+    username: ${RAGIS_APP_DB_USER:ragis_app}
+    password: ${RAGIS_APP_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${RAGIS_DB_POOL_SIZE:20}
+  flyway:
+    # Migrations run as the schema-owner role; the app role only receives grants.
+    user: ${RAGIS_DB_OWNER_USER:ragis_owner}
+    password: ${RAGIS_DB_OWNER_PASSWORD}
+    locations: classpath:db/migration
+    placeholders:
+      appRole: ${RAGIS_APP_DB_USER:ragis_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    redis:
+      host: ${RAGIS_REDIS_HOST:localhost}
+      port: ${RAGIS_REDIS_PORT:6379}
+      password: ${RAGIS_REDIS_PASSWORD:}
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${RAGIS_OIDC_ISSUER_URI:http://localhost:8081/realms/ragis}
+          audiences: ragis-api
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${RAGIS_HTTP_PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  server:
+    port: ${RAGIS_MANAGEMENT_PORT:8082}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  observations:
+    key-values:
+      application: ragis-backend
+
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    enabled: ${RAGIS_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${RAGIS_API_DOCS_ENABLED:false}
+
+ragis:
+  integrations:
+    rra:
+      taxpayer-registry:
+        # mock     - synthetic dataset, development/test only (refused under the prod profile)
+        # disabled - every lookup reports UNAVAILABLE; registration continues with manual entry
+        # live     - real RRA adapter; refused until an authorized API specification exists
+        mode: ${RAGIS_RRA_REGISTRY_MODE:disabled}
+      # RRA tax declarations (A-20): mock = ILLUSTRATIVE dataset (not real RRA data, refused under prod).
+      declarations:
+        mode: ${RAGIS_RRA_DECLARATIONS_MODE:disabled}
+    # National identity services (same modes; no live adapter exists yet - D-02, D-03).
+    identity:
+      nida:
+        mode: ${RAGIS_NIDA_MODE:disabled}
+      dgie:
+        mode: ${RAGIS_DGIE_MODE:disabled}
+  hotel-ops:
+    # Check-in/check-out may be recorded late (outage, busy night) within this window; later entries
+    # need an administrator. Entries recorded more than late-entry-after-minutes late are flagged.
+    # ASSUMPTION A-13 - to confirm with RNP.
+    max-backdate-hours: ${RAGIS_MAX_BACKDATE_HOURS:72}
+    late-entry-after-minutes: 15
+  security:
+    # Field-level encryption of personal data (document numbers, contact details) and blind
+    # indexes for duplicate detection. Base64 32-byte keys from the secrets manager; empty values
+    # stop the application at startup. Rotation: add a new key id, switch active-key-id, keep the
+    # old key until re-encryption is complete.
+    personal-data:
+      active-key-id: ${RAGIS_PII_ACTIVE_KEY_ID:k1}
+      encryption-keys:
+        k1: ${RAGIS_PII_ENCRYPTION_KEY_K1:}
+      blind-index-key: ${RAGIS_PII_BLIND_INDEX_KEY:}
+  # Per-user, per-facility limits on operations that could be used to enumerate guests (A-15).
+  # Counters live in Redis and are shared by all instances. fail-open: a Redis outage lets
+  # requests through (logged) rather than stopping reception desks.
+  rate-limit:
+    enabled: ${RAGIS_RATE_LIMIT_ENABLED:true}
+    fail-open: ${RAGIS_RATE_LIMIT_FAIL_OPEN:true}
+    policies:
+      guest-registration:
+        limit: ${RAGIS_RATE_LIMIT_GUEST_REGISTRATION:60}
+        window: PT1H
+      guest-lookup:
+        limit: ${RAGIS_RATE_LIMIT_GUEST_LOOKUP:300}
+        window: PT1H
+      identity-verification:
+        limit: ${RAGIS_RATE_LIMIT_IDENTITY_VERIFICATION:20}
+        window: PT1H
+      # Public QR flow, per registration link (the web server also limits per client IP).
+      self-registration-session:
+        limit: ${RAGIS_RATE_LIMIT_QR_SESSIONS:600}
+        window: PT1H
+      self-registration-submit:
+        limit: ${RAGIS_RATE_LIMIT_QR_SUBMISSIONS:200}
+        window: PT1H
+  # QR self-registration (A-17). The signing key is required (base64 of 32 random bytes) and must
+  # differ from the personal-data keys; rotating it invalidates every printed QR code.
+  # Tax intelligence indicators (A-20): tolerances before a review is suggested.
+  tax-intelligence:
+    difference-tolerance-pct: ${RAGIS_TAX_DIFF_TOLERANCE_PCT:10}
+    minimum-room-nights: ${RAGIS_TAX_MIN_ROOM_NIGHTS:10}
+  # Daily reporting (A-18): due by due-hour (Rwanda time) the next day.
+  reporting:
+    due-hour: ${RAGIS_REPORT_DUE_HOUR:12}
+    backfill-days: ${RAGIS_REPORT_BACKFILL_DAYS:30}
+    amend-days: ${RAGIS_REPORT_AMEND_DAYS:90}
+  self-registration:
+    signing-key: ${RAGIS_QR_SIGNING_KEY:}
+    session-minutes: ${RAGIS_QR_SESSION_MINUTES:30}
+    pending-hours: ${RAGIS_QR_PENDING_HOURS:24}
+    consent-version: ${RAGIS_QR_CONSENT_VERSION:2026-12-v1}
+  accommodation:
+    # Roles allowed to verify, activate, reject and suspend facilities (within their jurisdiction).
+    # ASSUMPTION pending inter-institutional agreement - see docs/architecture/assumptions.md.
+    verifier-roles: ${RAGIS_FACILITY_VERIFIER_ROLES:RNP_SUPERVISOR}
+    activation-requires-verified-license: true
+    # Loose geographic bounding box used to reject obviously wrong coordinates.
+    bounds:
+      min-latitude: -2.90
+      max-latitude: -1.00
+      min-longitude: 28.80
+      max-longitude: 30.95

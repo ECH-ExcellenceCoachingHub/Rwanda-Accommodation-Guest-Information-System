@@ -1,0 +1,7 @@
+[
+  {"tin": "999000001", "legalName": "SYNTHETIC Hospitality Holdings Ltd (TEST DATA)", "tradingName": "Synthetic Stays", "taxpayerStatus": "ACTIVE", "registeredOn": "2015-03-12"},
+  {"tin": "999000002", "legalName": "SYNTHETIC Lakeside Lodges Ltd (TEST DATA)", "tradingName": "Lakeside Test Lodges", "taxpayerStatus": "ACTIVE", "registeredOn": "2018-07-01"},
+  {"tin": "999000003", "legalName": "SYNTHETIC Guesthouse Cooperative (TEST DATA)", "tradingName": null, "taxpayerStatus": "ACTIVE", "registeredOn": "2020-01-20"},
+  {"tin": "999000004", "legalName": "SYNTHETIC Mountain Motels Ltd (TEST DATA)", "tradingName": "Test Motels", "taxpayerStatus": "INACTIVE", "registeredOn": "2012-11-05"},
+  {"tin": "999000005", "legalName": "SYNTHETIC Serviced Apartments Ltd (TEST DATA)", "tradingName": "Test Apartments", "taxpayerStatus": "ACTIVE", "registeredOn": "2022-06-15"}
+]

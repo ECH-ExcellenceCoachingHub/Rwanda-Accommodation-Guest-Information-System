@@ -1,0 +1,6 @@
+[
+  {"documentType": "PASSPORT", "issuingCountry": "KEN", "documentNumber": "SYNKE0001", "givenNames": "Synthetic Wanjiru", "surname": "TESTTRAVELLER", "dateOfBirth": "1992-02-14"},
+  {"documentType": "PASSPORT", "issuingCountry": "DEU", "documentNumber": "SYNDE0001", "givenNames": "Synthetic Lena", "surname": "TESTTRAVELLER", "dateOfBirth": "1988-09-09"},
+  {"documentType": "PASSPORT", "issuingCountry": "RWA", "documentNumber": "SYNRW0001", "givenNames": "Synthetic Amani", "surname": "TESTPERSON", "dateOfBirth": "1990-04-12"},
+  {"documentType": "RESIDENCE_PERMIT", "issuingCountry": "RWA", "documentNumber": "SYNRP0001", "givenNames": "Synthetic Daniel", "surname": "TESTRESIDENT", "dateOfBirth": "1983-05-05"}
+]

@@ -1,0 +1,7 @@
+[
+  {"tin": "999000001", "period": "2026-09", "declaredRoomNights": 410, "declaredAccommodationTurnover": 24600000, "currency": "RWF", "filedOn": "2026-10-14"},
+  {"tin": "999000001", "period": "2026-10", "declaredRoomNights": 385, "declaredAccommodationTurnover": 23100000, "currency": "RWF", "filedOn": "2026-11-13"},
+  {"tin": "999000001", "period": "2026-11", "declaredRoomNights": 2, "declaredAccommodationTurnover": 120000, "currency": "RWF", "filedOn": "2026-12-09"},
+  {"tin": "999000001", "period": "2026-12", "declaredRoomNights": 1, "declaredAccommodationTurnover": 60000, "currency": "RWF", "filedOn": "2027-01-12"},
+  {"tin": "999000002", "period": "2026-11", "declaredRoomNights": 120, "declaredAccommodationTurnover": 5400000, "currency": "RWF", "filedOn": "2026-12-11"}
+]

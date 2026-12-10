@@ -1,0 +1,144 @@
+# RAGIS on Render (hosted demonstration with synthetic data) - Render Blueprint.
+# The database is external (Neon PostgreSQL); see docs/deployment/render-neon.md.
+#
+# Services
+#   ragis-web    public   Next.js web app and BFF (the only entry point for users)
+#   ragis-auth   public   Keycloak (sign-in, MFA); browsers are redirected to it
+#   ragis-api    private  Spring Boot API, reachable only from ragis-web on Render's private network
+#   ragis-redis  private  Key Value (Redis-compatible): web sessions and rate-limit counters
+#
+# Secrets: values marked `generateValue` are created by Render once (random, base64, 256-bit);
+# values marked `sync: false` are entered in the Render dashboard on first deploy. Nothing secret
+# is stored in this file or in the repository.
+
+envVarGroups:
+  - name: ragis-oidc-clients
+    envVars:
+      - key: RAGIS_WEB_CLIENT_SECRET
+        generateValue: true
+      - key: RAGIS_API_CLIENT_SECRET
+        generateValue: true
+
+services:
+  - type: keyvalue
+    name: ragis-redis
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: []            # private network only
+
+  - type: pserv
+    name: ragis-api
+    runtime: docker
+    plan: standard             # Spring Boot needs about 1 GB of memory
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo            # labelled synthetic integrations; never use with real personal data
+      - key: RAGIS_HTTP_PORT
+        value: "8080"
+      # Neon (direct, non-pooled endpoint): jdbc:postgresql://<host>/neondb?sslmode=require
+      - key: RAGIS_DB_URL
+        sync: false
+      - key: RAGIS_DB_OWNER_USER
+        sync: false
+      - key: RAGIS_DB_OWNER_PASSWORD
+        sync: false
+      - key: RAGIS_APP_DB_USER
+        value: ragis_app
+      - key: RAGIS_APP_DB_PASSWORD
+        sync: false
+      - key: RAGIS_DB_POOL_SIZE
+        value: "8"
+      - key: RAGIS_REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: ragis-redis
+          property: host
+      - key: RAGIS_REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: ragis-redis
+          property: port
+      # https://<ragis-auth host>/realms/ragis
+      - key: RAGIS_OIDC_ISSUER_URI
+        sync: false
+      # Personal-data keys: generated once. Back them up; losing them makes stored data unreadable.
+      - key: RAGIS_PII_ACTIVE_KEY_ID
+        value: k1
+      - key: RAGIS_PII_ENCRYPTION_KEY_K1
+        generateValue: true
+      - key: RAGIS_PII_BLIND_INDEX_KEY
+        generateValue: true
+      - key: RAGIS_QR_SIGNING_KEY
+        generateValue: true
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+
+  - type: web
+    name: ragis-auth
+    runtime: docker
+    plan: standard             # Keycloak needs about 1 GB of memory
+    dockerContext: ./deploy/compose/keycloak
+    dockerfilePath: ./deploy/render/keycloak.Dockerfile
+    healthCheckPath: /realms/ragis/.well-known/openid-configuration
+    envVars:
+      - fromGroup: ragis-oidc-clients
+      - key: KC_DB
+        value: postgres
+      # jdbc:postgresql://<neon host>/keycloak?sslmode=require
+      - key: KC_DB_URL
+        sync: false
+      - key: KC_DB_USERNAME
+        value: keycloak
+      - key: KC_DB_PASSWORD
+        sync: false
+      # https://<ragis-auth host>  (the public URL of this service)
+      - key: KC_HOSTNAME
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        value: kcadmin
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        generateValue: true
+      # https://<ragis-web host>  (redirect URIs of the web client)
+      - key: RAGIS_WEB_BASE_URL
+        sync: false
+      # Synthetic demo users (hotel.manager, rnp.supervisor, ...): shared password and TOTP secret.
+      # RAGIS_TEST_OTP_SECRET must be base32 (A-Z, 2-7), e.g. 32 characters.
+      - key: RAGIS_TEST_USER_PASSWORD
+        sync: false
+      - key: RAGIS_TEST_OTP_SECRET
+        sync: false
+
+  - type: web
+    name: ragis-web
+    runtime: docker
+    plan: starter
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "3000"
+      # https://<ragis-web host>
+      - key: APP_BASE_URL
+        sync: false
+      - key: RAGIS_API_HOSTPORT
+        fromService:
+          type: pserv
+          name: ragis-api
+          property: hostport
+      # https://<ragis-auth host>/realms/ragis
+      - key: OIDC_ISSUER
+        sync: false
+      - key: OIDC_CLIENT_ID
+        value: ragis-web
+      # OIDC_CLIENT_SECRET is taken from RAGIS_WEB_CLIENT_SECRET (shared group, same value as in Keycloak).
+      - fromGroup: ragis-oidc-clients
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ragis-redis
+          property: connectionString
+      - key: SESSION_ENCRYPTION_KEY
+        generateValue: true
