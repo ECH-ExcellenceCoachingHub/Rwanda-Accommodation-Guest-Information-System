@@ -84,6 +84,10 @@ services:
     healthCheckPath: /realms/ragis/.well-known/openid-configuration
     envVars:
       - fromGroup: ragis-oidc-clients
+      # Keycloak also opens its management port 9000; tell Render which port serves traffic so it
+      # does not restart the deploy mid-start (which can interrupt the first schema migration).
+      - key: PORT
+        value: "8080"
       - key: KC_DB
         value: postgres
       # JDBC URL, not the raw Neon connection string:

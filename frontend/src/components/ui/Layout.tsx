@@ -42,11 +42,10 @@ export function DescriptionList({ items }: { items: { label: string; value: Reac
 
 export function StatTile({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-700 via-brand-500 to-gold-400" />
-      <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</p>
-      <p className="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-ink-900">{value}</p>
-      {note && <p className="mt-1 text-xs text-slate-500">{note}</p>}
+    <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+      <p className="text-sm text-ink-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-900">{value}</p>
+      {note && <p className="mt-0.5 text-xs text-ink-500">{note}</p>}
     </div>
   );
 }
