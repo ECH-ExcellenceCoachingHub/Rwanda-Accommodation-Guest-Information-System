@@ -86,7 +86,9 @@ services:
       - fromGroup: ragis-oidc-clients
       - key: KC_DB
         value: postgres
-      # jdbc:postgresql://<neon host>/keycloak?sslmode=require
+      # JDBC URL, not the raw Neon connection string:
+      # jdbc:postgresql://<neon-direct-host>/keycloak?sslmode=require
+      # (direct endpoint, not the -pooler; omit channel_binding - the JDBC driver rejects it)
       - key: KC_DB_URL
         sync: false
       - key: KC_DB_USERNAME

@@ -55,7 +55,7 @@ values from it. Explicit values always take precedence.
 | ragis-api | `RAGIS_DB_OWNER_USER` / `RAGIS_DB_OWNER_PASSWORD` | Neon project owner (e.g. `neondb_owner`) and its password |
 | ragis-api | `RAGIS_APP_DB_PASSWORD` | the `ragis_app` password from step 1 |
 | ragis-api | `RAGIS_OIDC_ISSUER_URI` | `https://<ragis-auth host>/realms/ragis` |
-| ragis-auth | `KC_DB_URL` | `jdbc:postgresql://<neon-direct-host>/keycloak?sslmode=require` |
+| ragis-auth | `KC_DB_URL` | `jdbc:postgresql://<neon-direct-host>/keycloak?sslmode=require` (JDBC format; direct endpoint, not `-pooler`; omit `channel_binding=require` — the JDBC driver rejects it) |
 | ragis-auth | `KC_DB_PASSWORD` | the `keycloak` password from step 1 |
 | ragis-auth | `KC_HOSTNAME` | `https://<ragis-auth host>` |
 | ragis-auth | `RAGIS_WEB_BASE_URL` | `https://<ragis-web host>` |

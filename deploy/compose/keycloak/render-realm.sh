@@ -10,9 +10,19 @@ case "$RAGIS_WEB_BASE_URL" in
 esac
 # Validate the database URL without ever printing it (it could contain a password).
 if [ -n "${KC_DB_URL:-}" ]; then
+  # Tolerate whitespace, line breaks and surrounding quotes pasted into the dashboard.
+  KC_DB_URL="$(printf '%s' "$KC_DB_URL" | tr -d '\r\n')"
+  KC_DB_URL="${KC_DB_URL#"${KC_DB_URL%%[![:space:]]*}"}"
+  KC_DB_URL="${KC_DB_URL%"${KC_DB_URL##*[![:space:]]}"}"
+  KC_DB_URL="${KC_DB_URL#[\"\']}"; KC_DB_URL="${KC_DB_URL%[\"\']}"
+  export KC_DB_URL
   case "$KC_DB_URL" in
     jdbc:postgresql://*) ;;
-    *) echo "KC_DB_URL must look like jdbc:postgresql://<host>/keycloak?sslmode=require (value not shown)." >&2; exit 1 ;;
+    *)
+      scheme="${KC_DB_URL%%://*}"
+      [ "$scheme" = "$KC_DB_URL" ] && scheme="(no ://)"
+      echo "KC_DB_URL must look like jdbc:postgresql://<host>/keycloak?sslmode=require; it starts with '${scheme:0:20}' (rest not shown)." >&2
+      exit 1 ;;
   esac
   case "$KC_DB_URL" in
     *@*) echo "KC_DB_URL must not contain credentials; set KC_DB_USERNAME and KC_DB_PASSWORD instead (value not shown)." >&2; exit 1 ;;
